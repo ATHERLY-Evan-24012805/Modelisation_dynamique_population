@@ -87,6 +87,28 @@ def explicit_euler_method_lotka_voltera(y0, x0, t0, h, t_max, a, b, c, d):
 
     return t_values, y_values, x_values
 
+def trapeze_lotka_voltera(y0, x0, t0, h, t_max, a, b, c, d):
+    t_values = np.arange(t0, t_max + h, h)
+    y_values = np.zeros(len(t_values))
+    x_values = np.zeros(len(t_values))
+    y_values[0] = y0
+    x_values[0] = x0
+
+    for i in range(len(t_values) - 1):
+        x_temp = x_values[i]
+        y_temp = y_values[i]
+        euler_explicit_y = y_values[i] + h * lotka_voltera_y(c, d, x_temp, y_temp)
+        euler_explicit_x = x_values[i] + h * lotka_voltera_x(a, b, x_temp, y_temp)
+        
+        solution = fsolve(lotka_voltera_implicit_complementary, [x_values[i],y_values[i]], args=(x_values[i], y_values[i], h, a, b, c, d))
+        euler_implicit_x = solution[0]
+        euler_implicit_y = solution[1]
+
+        y_values[i+1] = (euler_implicit_y + euler_explicit_y)/2
+        x_values[i+1] = (euler_implicit_x + euler_explicit_x)/2
+
+    return t_values, y_values, x_values
+
 def implicit_euler_method_lotka_voltera(y0, x0, t0, h, t_max, a, b, c, d):
     t_values = np.arange(t0, t_max + h, h)
     y_values = np.zeros(len(t_values))
@@ -95,7 +117,7 @@ def implicit_euler_method_lotka_voltera(y0, x0, t0, h, t_max, a, b, c, d):
     x_values[0] = x0
 
     for i in range(len(t_values) - 1):
-        solution = fsolve(f, [x_values[i],y_values[i]], args=(x_values[i], y_values[i], h, a, b, c, d))
+        solution = fsolve(lotka_voltera_implicit_complementary, [x_values[i],y_values[i]], args=(x_values[i], y_values[i], h, a, b, c, d))
         x_values[i+1] = solution[0]
         y_values[i+1] = solution[1]
 
